@@ -1,0 +1,30 @@
+{
+    "$schema": "https://www.schemastore.org/tsconfig",
+    "compilerOptions": {
+        "verbatimModuleSyntax": true,
+        "moduleDetection": "force",
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "erasableSyntaxOnly": true,
+        "noFallthroughCasesInSwitch": true,
+        "strict": true,
+        "allowUnusedLabels": false,
+        "allowUnreachableCode": false,
+        "exactOptionalPropertyTypes": true,
+        "noImplicitOverride": true,
+        "noImplicitReturns": true,
+        "noPropertyAccessFromIndexSignature": true,
+        "noUncheckedIndexedAccess": true,
+        "isolatedModules": true,
+        "noEmitOnError": true,
+        "target": "es2023",
+        "lib": ["ES2023"],
+        "types": ["node"],
+        "module": "nodenext",
+        "outDir": "build",
+        "rootDir": "src",
+    },
+    "include": [
+        "src"
+    ]
+}
