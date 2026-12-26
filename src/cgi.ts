@@ -1,15 +1,13 @@
 import { spawn } from 'node:child_process';
 import type { IncomingMessage, OutgoingHttpHeaders, ServerResponse } from 'node:http';
 
-import { makeUrl } from './constants.js';
+import { makeUrl, STATUS_ERROR, STATUS_SUCCESS } from './constants.js';
 
 // Constants
 const HEADER_DELIMITER = ':';
 const HEADER_SEPARATORS = ['\r\n', '\n'];
 const HEADER_ENDS = HEADER_SEPARATORS.map(separator => separator.repeat(2));
 const STATUS_HEADER = 'status';
-const STATUS_SUCCESS = 200;
-const STATUS_ERROR = 500;
 
 // Run CGI Binary
 export const runCgi = (req: IncomingMessage, res: ServerResponse, executable: string, env: Record<string, string>) => {

@@ -2,14 +2,18 @@ import * as path from 'node:path';
 
 // Constants
 export const PROTOCOL = 'http://';
-export const HOST = 'localhost';
 export const PORT = 1234;
-export const makeUrl = (url: string | undefined) => new URL(url ?? '/', `${PROTOCOL}${HOST}:${PORT}`);
+export const HOST = process.env['HOST'] ?? `localhost:${PORT}`;
+export const makeUrl = (url: string | undefined) => new URL(url ?? '/', `${PROTOCOL}${HOST}`);
 export const ROOT = '/data';
+
+// HTTP
+export const STATUS_SUCCESS = 200;
+export const STATUS_ERROR = 500;
 
 // Tools
 const CGIT = 'cgit';
-export const CGIT_ROOT = path.sep + path.join('usr', 'share', 'webapps', CGIT);
+export const CGIT_ROOT = path.sep + CGIT;
 export const CGIT_ASSETS = [
     `${CGIT}.js`,
     `${CGIT}.css`,
@@ -21,3 +25,4 @@ export const GIT_OPERATIONS = [
     '/info/refs',
     '/git-upload-pack'
 ];
+export const GIT_LFS_OPERATION = '/info/lfs/objects/';
