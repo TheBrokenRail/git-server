@@ -17,7 +17,9 @@ export const CGIT_ROOT = path.sep + CGIT;
 export const CGIT_ASSETS = [
     `${CGIT}.js`,
     `${CGIT}.css`,
-    `${CGIT}.png`
+    `${CGIT}.png`,
+    'favicon.ico',
+    'robots.txt'
 ];
 export const CGIT_BINARY = path.join(CGIT_ROOT, `${CGIT}.cgi`);
 export const GIT_BACKEND_BINARY = path.sep + path.join('usr', 'libexec', 'git-core', 'git-http-backend');
