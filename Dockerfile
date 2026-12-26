@@ -1,4 +1,5 @@
 FROM alpine:3.25
+LABEL org.opencontainers.image.source="https://github.com/TheBrokenRail/git-server"
 
 # Install Dependencies
 RUN apk add --no-cache \

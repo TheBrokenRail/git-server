@@ -1,0 +1,33 @@
+# $schema: https://www.schemastore.org/github-workflow.json
+name: 'CI'
+on:
+    push:
+        branches:
+          - master
+
+# Permissions
+permissions:
+    contents: read
+    packages: write
+
+# Jobs
+jobs:
+    # Build Project
+    build:
+        name: Build
+        runs-on: ubuntu-latest
+        steps:
+          - name: Checkout Repository
+            uses: actions/checkout@v7
+          - name: Install Dependencies
+            run: npm install
+          - name: Build
+            run: npm run build
+          - name: Login To Docker
+            uses: docker/login-action@v4
+            with:
+                registry: ghcr.io
+                username: ${{ github.actor }}
+                password: ${{ secrets.GITHUB_TOKEN }}
+          - name: Publish
+            run: docker push ghcr.io/thebrokenrail/git-server:latest
