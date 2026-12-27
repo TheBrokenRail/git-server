@@ -1,15 +1,15 @@
 import * as path from 'node:path';
 
 // Constants
-export const PROTOCOL = 'http://';
 export const PORT = 1234;
-export const HOST = process.env['HOST'] ?? `localhost:${PORT}`;
-export const makeUrl = (url: string | undefined) => new URL(url ?? '/', `${PROTOCOL}${HOST}`);
+export const BASE_URL = process.env['BASE_URL'] ?? `http://localhost:${PORT}`;
+export const makeUrl = (url: string | undefined) => new URL(url ?? '/', BASE_URL);
 export const ROOT = '/data';
 
 // HTTP
 export const STATUS_SUCCESS = 200;
 export const STATUS_ERROR = 500;
+export const STATUS_NOT_FOUND = 404;
 
 // Tools
 const CGIT = 'cgit';

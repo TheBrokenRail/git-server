@@ -1,5 +1,4 @@
 import * as http from 'node:http';
-import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import {
@@ -8,13 +7,14 @@ import {
     CGIT_ROOT,
     GIT_BACKEND_BINARY, GIT_LFS_OPERATION,
     GIT_OPERATIONS,
-    HOST,
+    BASE_URL,
     makeUrl,
-    PORT, PROTOCOL
-} from './constants.js';
-import { runCgi } from './cgi.js';
-import { BASE_ENV, GIT_ENV } from './env.js';
+    PORT
+} from './util/constants.js';
+import { runCgi } from './util/cgi.js';
+import { BASE_ENV, GIT_ENV } from './util/env.js';
 import { runLfs } from './lfs.js';
+import { streamStatic } from './util/static.js';
 
 // Create Server
 const server = http.createServer((req, res) => {
@@ -33,8 +33,7 @@ const server = http.createServer((req, res) => {
     } else if (CGIT_ASSETS.includes(target)) {
         // cgit Assets
         const file = path.join(CGIT_ROOT, target);
-        const stream = fs.createReadStream(file);
-        stream.pipe(res);
+        streamStatic(res, file);
     } else {
         // cgit
         runCgi(req, res, CGIT_BINARY, BASE_ENV);
@@ -43,5 +42,5 @@ const server = http.createServer((req, res) => {
 
 // Start
 server.listen(PORT, () => {
-    console.log(`Listening: ${PROTOCOL}${HOST}`);
+    console.log(`Listening: ${BASE_URL}`);
 });
