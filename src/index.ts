@@ -1,42 +1,40 @@
 import * as http from 'node:http';
-import * as path from 'node:path';
 
-import {
-    CGIT_ASSETS,
-    CGIT_BINARY,
-    CGIT_ROOT,
-    GIT_BACKEND_BINARY, GIT_LFS_OPERATION,
-    GIT_OPERATIONS,
-    BASE_URL,
-    makeUrl,
-    PORT
-} from './util/constants.js';
-import { runCgi } from './util/cgi.js';
-import { BASE_ENV, GIT_ENV } from './util/env.js';
-import { runLfs } from './lfs.js';
-import { streamStatic } from './util/static.js';
+import { BASE_URL, makeUrl, PORT, STATUS_ERROR } from './util/constants.js';
+import { run } from './router.js';
 
 // Create Server
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
+    // Handle Aborts
+    const controller = new AbortController();
+
     // Parse Request URL
     const url = makeUrl(req.url);
     const target = url.pathname.replace(/^[/\\]+/, '');
     console.log(`Request URL: ${target}`);
 
-    // Determine Mode
-    if (GIT_OPERATIONS.some(operation => target.endsWith(operation))) {
-        // Git HTTP Backend
-        runCgi(req, res, GIT_BACKEND_BINARY, GIT_ENV);
-    } else if (target.includes(GIT_LFS_OPERATION)) {
-        // Git LFS
-        runLfs(req, res);
-    } else if (CGIT_ASSETS.includes(target)) {
-        // cgit Assets
-        const file = path.join(CGIT_ROOT, target);
-        streamStatic(res, file);
-    } else {
-        // cgit
-        runCgi(req, res, CGIT_BINARY, BASE_ENV);
+    // Error Handling
+    try {
+        // Run
+        await run({
+            req,
+            url,
+            target,
+            res,
+            signal: controller.signal
+        });
+    } catch (e) {
+        // Handle Error
+        console.error(`Error: ${target}:`, e);
+        if (!res.headersSent && !res.destroyed && !res.writableEnded) {
+            res.writeHead(STATUS_ERROR);
+        }
+    } finally {
+        // Finish Request
+        controller.abort();
+        if (!res.destroyed && !res.writableEnded) {
+            res.end();
+        }
     }
 });
 

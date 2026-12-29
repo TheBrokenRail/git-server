@@ -1,27 +1,33 @@
-import type { ServerResponse } from 'node:http';
 import * as fs from 'node:fs';
+import { once } from 'node:events';
+import { pipeline } from 'node:stream/promises';
 
-import { STATUS_ERROR, STATUS_NOT_FOUND } from './constants.js';
+import { STATUS_NOT_FOUND } from './constants.js';
+import type { Context } from '../router.js';
 
 // Send Static File To Client
-export const streamStatic = (res: ServerResponse, path: string) => {
+export const streamStatic = async ({ res, signal }: Context, path: string) => {
     console.log(`Streaming Static File: ${path}`);
     const file = fs.createReadStream(path);
-    let open = false;
-    file.once('open', () => {
-        open = true;
-    });
-    res.once('close', () => {
-        if (!file.destroyed) {
-            file.destroy();
+
+    // Stream File
+    try {
+        // Wait For File To Open
+        try {
+            await once(file, 'open', { signal });
+        } catch {
+            if (!res.destroyed && !res.writableEnded && !res.headersSent) {
+                res.writeHead(STATUS_NOT_FOUND);
+            }
+            return;
         }
-    });
-    file.on('error', e => {
-        console.error('File Error:', e);
-        if (!res.headersSent) {
-            res.writeHead(open ? STATUS_ERROR : STATUS_NOT_FOUND);
-        }
-        res.end();
-    });
-    file.pipe(res);
+        // Send Data
+        await pipeline(file, res, {
+            signal,
+            end: false
+        });
+    } finally {
+        // Close File
+        file.destroy();
+    }
 };
