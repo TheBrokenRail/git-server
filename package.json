@@ -6,7 +6,7 @@
     "scripts": {
         "build:ts": "rm -rf build && tsc",
         "build:docker": "npm run build:ts && docker build --tag ghcr.io/thebrokenrail/git-server:latest .",
-        "run:pack-lfs": "npm run build:ts && node build/lfs/pack.js"
+        "run:pack-lfs": "npm run build:ts && node build/lfs/tool/pack.js"
     },
     "author": "TheBrokenRail",
     "license": "MIT",

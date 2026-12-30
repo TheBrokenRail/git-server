@@ -4,9 +4,10 @@ import { pipeline } from 'node:stream/promises';
 
 import { STATUS_BAD_REQUEST, STATUS_NOT_FOUND, STATUS_SUCCESS } from './http.js';
 import type { Context } from '../router.js';
+import type { Transform } from 'node:stream';
 
 // Send Static File To Client
-export const streamStatic = async ({ req, res, signal }: Context, path: string, headers: Record<string, string>) => {
+export const streamStatic = async ({ req, res, signal }: Context, path: string, headers: Record<string, string>, transforms: Transform[]) => {
     // Check Request
     if (req.method !== 'GET') {
         res.writeHead(STATUS_BAD_REQUEST);
@@ -28,7 +29,7 @@ export const streamStatic = async ({ req, res, signal }: Context, path: string, 
         }
         // Send Data
         res.writeHead(STATUS_SUCCESS, headers);
-        await pipeline(file, res, {
+        await pipeline(file, ...transforms, res, {
             end: false,
             signal
         });

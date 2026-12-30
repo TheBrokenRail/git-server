@@ -12,8 +12,8 @@ type ExitStatus = [number | null, NodeJS.Signals | null];
 // Process Information
 export type Child = ChildProcessByStdio<Writable, Readable, null>;
 type ChildInfo = {
-    child: Child,
-    closed: Promise<ExitStatus>
+    child: Child;
+    closed: Promise<ExitStatus>;
 };
 
 // Execute CGI Binary

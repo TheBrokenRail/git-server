@@ -18,6 +18,7 @@ export const GIT_OPERATIONS = [
     '/info/refs',
     '/git-upload-pack'
 ];
+export const GIT_SUFFIX = '.git';
 
 // Git LFS
 const GIT_LFS_PATH_SEGMENTS = ['lfs', 'objects'];

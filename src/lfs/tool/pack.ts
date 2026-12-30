@@ -6,9 +6,10 @@ import {
     createLfsPath,
     GIT_LFS_COMPRESSED_OBJECT_EXTENSION,
     GIT_LFS_INDEX,
-    GIT_LFS_OBJECT_COMPRESSION, type GitLfsIndex
-} from './util.js';
-import { GIT_LFS_PATH } from '../config/tools.js';
+    GIT_LFS_OBJECT_COMPRESSION_DISK, type GitLfsIndex
+} from '../common.js';
+import { GIT_LFS_PATH } from '../../config/tools.js';
+import { Tracker } from './tracker.js';
 
 // Flags
 const isSet = (name: string) => process.argv.includes(`--${name}`);
@@ -25,31 +26,6 @@ const lfs = path.join(root, GIT_LFS_PATH);
 // Remove Old Index
 const index = path.join(lfs, GIT_LFS_INDEX);
 fs.rmSync(index, { force: true });
-
-// Logger
-class Tracker {
-    // Properties
-    readonly label: string;
-    value: number;
-    // Constructor
-    constructor(label: string) {
-        this.label = label;
-        this.value = 0;
-        this.#log();
-    }
-    // Methods
-    #log() {
-        process.stdout.cursorTo(0);
-        process.stdout.write(`${this.label} ${this.value} Objects`);
-    }
-    end() {
-        process.stdout.write('\n');
-    }
-    track() {
-        this.value++;
-        this.#log();
-    }
-}
 
 // List Objects
 const found = new Tracker('Found');
@@ -84,7 +60,7 @@ for (const [object] of objects) {
     if (fs.existsSync(out)) {
         throw new Error(`Compressed Object Already Exists: ${object}`);
     }
-    const args = [GIT_LFS_OBJECT_COMPRESSION, '-q', '-o', out, file] as const;
+    const args = [GIT_LFS_OBJECT_COMPRESSION_DISK, '-q', '-o', out, file] as const;
     if (!dontCompress) {
         execFileSync(args[0], args.slice(1), { stdio: 'inherit' });
         if (fs.existsSync(out)) {

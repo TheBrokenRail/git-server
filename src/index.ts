@@ -42,10 +42,10 @@ const server = http.createServer(async (req, res) => {
         }
     } finally {
         // Finish Request
-        controller.abort();
         if (!res.destroyed && !res.writableEnded) {
             res.end();
         }
+        controller.abort();
     }
 });
 

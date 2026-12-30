@@ -6,7 +6,8 @@ export type GitLfsIndex = [string, number][];
 export type GitLfsIndexMap = Map<string, number>;
 
 // Compressed Objects
-export const GIT_LFS_OBJECT_COMPRESSION = 'zstd';
+export const GIT_LFS_OBJECT_COMPRESSION_DISK = 'zstd';
+export const GIT_LFS_OBJECT_COMPRESSION_NETWORK = 'gzip';
 export const GIT_LFS_COMPRESSED_OBJECT_EXTENSION = '.zst';
 
 // Create Path From Hash

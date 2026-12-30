@@ -22,4 +22,3 @@ This is a minimal read-only Git web server.
 
 This assumes the Git LFS objects are compressed with `zstd`.
 An existing repository can be compressed using the `run:pack-lfs` script.
-All clients must also support `zstd` compression.

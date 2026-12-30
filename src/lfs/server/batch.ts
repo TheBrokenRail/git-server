@@ -1,9 +1,9 @@
-import type { GitLfsIndexMap } from './util.js';
-import { STATUS_NOT_FOUND } from '../util/http.js';
+import type { GitLfsIndexMap } from '../common.js';
+import { STATUS_NOT_FOUND } from '../../util/http.js';
 
 // Request Information
 export const GIT_LFS_BATCH_API = 'batch';
-export const GIT_LFS_BATCH_TYPE = 'application/vnd.git-lfs+json';
+export const GIT_LFS_BATCH_TYPE = 'application/vnd.git-lfs+json; charset=utf-8';
 const GIT_LFS_BATCH_OPERATION_KEY = 'operation';
 const GIT_LFS_BATCH_OPERATION_VALUE = 'download';
 const GIT_LFS_BATCH_TRANSFER_TYPE = 'basic';
