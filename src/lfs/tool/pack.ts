@@ -1,15 +1,14 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { execFileSync } from 'node:child_process';
 
 import {
     createLfsPath,
     GIT_LFS_COMPRESSED_OBJECT_EXTENSION,
     GIT_LFS_INDEX,
-    GIT_LFS_OBJECT_COMPRESSION_DISK, type GitLfsIndex
+    type GitLfsIndex
 } from '../common.js';
 import { GIT_LFS_PATH } from '../../config/tools.js';
-import { Tracker } from './tracker.js';
+import { execTool, getObjects, Tracker } from './util.js';
 
 // Flags
 const isSet = (name: string) => process.argv.includes(`--${name}`);
@@ -27,26 +26,35 @@ const lfs = path.join(root, GIT_LFS_PATH);
 const index = path.join(lfs, GIT_LFS_INDEX);
 fs.rmSync(index, { force: true });
 
+// Handle Existing Compressed Files
+const uncompressed = new Tracker('Uncompressed');
+const files: string[] = getObjects(lfs);
+const newFiles: string[] = [];
+for (const file of files) {
+    if (file.endsWith(GIT_LFS_COMPRESSED_OBJECT_EXTENSION)) {
+        const normal = file.slice(0, -GIT_LFS_COMPRESSED_OBJECT_EXTENSION.length);
+        if (!files.includes(normal)) {
+            // Recreate Uncompressed File
+            execTool(file, normal, ['-d']);
+            newFiles.push(normal);
+            uncompressed.track();
+        }
+        // Remove Old Compressed File
+        fs.rmSync(file);
+    } else {
+        newFiles.push(file);
+    }
+}
+uncompressed.end();
+
 // List Objects
 const found = new Tracker('Found');
-const readdir = (dir: string) =>
-    fs.readdirSync(dir)
-        .map(entry => path.join(dir, entry));
 const objects: GitLfsIndex = [];
-for (const a of readdir(lfs)) {
-    for (const b of readdir(a)) {
-        for (const c of readdir(b)) {
-            const name = path.basename(c);
-            if (name.endsWith(GIT_LFS_COMPRESSED_OBJECT_EXTENSION)) {
-                // Remove Old Compressed File
-                fs.rmSync(c);
-            } else {
-                // Store Object Name + Size
-                objects.push([name, fs.statSync(c).size]);
-                found.track();
-            }
-        }
-    }
+for (const file of newFiles) {
+    // Store Object Name + Size
+    const name = path.basename(file);
+    objects.push([name, fs.statSync(file).size]);
+    found.track();
 }
 objects.sort((a, b) => a[0].localeCompare(b[0]));
 fs.writeFileSync(index, JSON.stringify(objects));
@@ -58,17 +66,11 @@ const toDelete: string[] = [];
 for (const [object] of objects) {
     const file = path.join(lfs, createLfsPath(object));
     const out = file + GIT_LFS_COMPRESSED_OBJECT_EXTENSION;
-    if (fs.existsSync(out)) {
-        throw new Error(`Compressed Object Already Exists: ${object}`);
-    }
-    const args = [GIT_LFS_OBJECT_COMPRESSION_DISK, '-q', '-o', out, file] as const;
     if (!dontCompress) {
-        execFileSync(args[0], args.slice(1), { stdio: 'inherit' });
-        if (fs.existsSync(out)) {
-            compressed.track();
-            if (deleteUncompressed) {
-                toDelete.push(file);
-            }
+        execTool(file, out, []);
+        compressed.track();
+        if (deleteUncompressed) {
+            toDelete.push(file);
         }
     }
 }
