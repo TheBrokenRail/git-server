@@ -48,6 +48,7 @@ for (const a of readdir(lfs)) {
         }
     }
 }
+objects.sort((a, b) => a[0].localeCompare(b[0]));
 fs.writeFileSync(index, JSON.stringify(objects));
 found.end();
 
