@@ -1,4 +1,4 @@
-import { ROOT } from './constants.js';
+import { ROOT } from './server.js';
 
 // Base Environment
 export const BASE_ENV = {

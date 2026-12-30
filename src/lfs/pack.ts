@@ -2,13 +2,13 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-import { GIT_LFS_PATH } from '../util/constants.js';
 import {
     createLfsPath,
     GIT_LFS_COMPRESSED_OBJECT_EXTENSION,
     GIT_LFS_INDEX,
-    GIT_LFS_OBJECT_COMPRESSION
+    GIT_LFS_OBJECT_COMPRESSION, type GitLfsIndex
 } from './util.js';
+import { GIT_LFS_PATH } from '../config/tools.js';
 
 // Flags
 const isSet = (name: string) => process.argv.includes(`--${name}`);
@@ -56,7 +56,7 @@ const found = new Tracker('Found');
 const readdir = (dir: string) =>
     fs.readdirSync(dir)
         .map(entry => path.join(dir, entry));
-const objects: [string, number][] = [];
+const objects: GitLfsIndex = [];
 for (const a of readdir(lfs)) {
     for (const b of readdir(a)) {
         for (const c of readdir(b)) {

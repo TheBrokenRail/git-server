@@ -2,7 +2,8 @@ import { type ChildProcessByStdio, spawn } from 'node:child_process';
 import type { Readable, Writable } from 'node:stream';
 
 import type { Context } from '../../router.js';
-import { createPromise, register } from './events.js';
+import { createPromise, register } from '../events.js';
+import { HEADER_TYPE } from '../http.js';
 
 // Exit Status
 // https://nodejs.org/api/child_process.html#event-close
@@ -35,7 +36,7 @@ export const execCgi = async ({ req, url, signal }: Context, executable: string,
             SCRIPT_FILENAME: executable,
             SCRIPT_NAME: '',
             PATH_INFO: url.pathname,
-            CONTENT_TYPE: req.headers['content-type'] ?? undefined
+            CONTENT_TYPE: req.headers[HEADER_TYPE] ?? undefined
         },
         stdio: ['pipe', 'pipe', 'inherit'],
         signal

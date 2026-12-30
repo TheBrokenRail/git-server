@@ -2,11 +2,18 @@ import * as fs from 'node:fs';
 import { once } from 'node:events';
 import { pipeline } from 'node:stream/promises';
 
-import { STATUS_NOT_FOUND } from './constants.js';
+import { STATUS_BAD_REQUEST, STATUS_NOT_FOUND, STATUS_SUCCESS } from './http.js';
 import type { Context } from '../router.js';
 
 // Send Static File To Client
-export const streamStatic = async ({ res, signal }: Context, path: string) => {
+export const streamStatic = async ({ req, res, signal }: Context, path: string, headers: Record<string, string>) => {
+    // Check Request
+    if (req.method !== 'GET') {
+        res.writeHead(STATUS_BAD_REQUEST);
+        return;
+    }
+
+    // Open File
     console.log(`Streaming Static File: ${path}`);
     const file = fs.createReadStream(path);
 
@@ -16,15 +23,14 @@ export const streamStatic = async ({ res, signal }: Context, path: string) => {
         try {
             await once(file, 'open', { signal });
         } catch {
-            if (!res.destroyed && !res.writableEnded && !res.headersSent) {
-                res.writeHead(STATUS_NOT_FOUND);
-            }
+            res.writeHead(STATUS_NOT_FOUND);
             return;
         }
         // Send Data
+        res.writeHead(STATUS_SUCCESS, headers);
         await pipeline(file, res, {
-            signal,
-            end: false
+            end: false,
+            signal
         });
     } finally {
         // Close File

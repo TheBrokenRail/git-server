@@ -5,12 +5,13 @@ import { type Child, execCgi, kill, wait } from './exec.js';
 import { readHeaders } from './headers.js';
 import type { Context } from '../../router.js';
 import type { Transform } from 'node:stream';
+import { HEADER_ENCODING } from '../http.js';
 
 // Actually Handle Request/Response
 const runCgiInternal = async ({ req, res, signal }: Context, child: Child) => {
     // Pipe Request To Process
     const requestTransforms: Transform[] = [];
-    if (req.headers['content-encoding']?.toLowerCase() === 'gzip') {
+    if (req.headers[HEADER_ENCODING]?.toLowerCase() === 'gzip') {
         requestTransforms.push(createGunzip());
     }
     const request = pipeline(req, ...requestTransforms, child.stdin, { signal });

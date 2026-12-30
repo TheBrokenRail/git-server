@@ -1,7 +1,9 @@
 import * as http from 'node:http';
+import { addAbortSignal } from 'node:stream';
 
-import { BASE_URL, makeUrl, PORT, STATUS_ERROR } from './util/constants.js';
+import { STATUS_ERROR } from './util/http.js';
 import { run } from './router.js';
+import { BASE_URL, makeUrl, PORT } from './config/server.js';
 
 // Request Timeout
 const REQUEST_TIMEOUT = 5000;
@@ -10,7 +12,10 @@ const REQUEST_TIMEOUT = 5000;
 const server = http.createServer(async (req, res) => {
     // Handle Aborts
     const controller = new AbortController();
-    
+    for (const stream of [req, res]) {
+        addAbortSignal(controller.signal, stream);
+    }
+
     // Timeout
     req.setTimeout(REQUEST_TIMEOUT, () => controller.abort());
 

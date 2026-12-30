@@ -1,17 +1,18 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import * as path from 'node:path';
 
+import { runCgi } from './util/cgi/run.js';
+import { BASE_ENV, GIT_ENV } from './config/env.js';
+import { streamStatic } from './util/static.js';
+import { runLfs } from './lfs/run.js';
 import {
-    CGIT_ASSETS, CGIT_BINARY,
+    CGIT_ASSETS,
+    CGIT_BINARY,
     CGIT_ROOT,
     GIT_BACKEND_BINARY,
     GIT_LFS_OPERATION,
     GIT_OPERATIONS
-} from './util/constants.js';
-import { runCgi } from './util/cgi/run.js';
-import { BASE_ENV, GIT_ENV } from './util/env.js';
-import { streamStatic } from './util/static.js';
-import { runLfs } from './lfs/run.js';
+} from './config/tools.js';
 
 // Request Context
 export type Context = {
@@ -36,7 +37,7 @@ export const run = async (ctx: Context) => {
     } else if (CGIT_ASSETS.includes(ctx.target)) {
         // cgit Assets
         const file = path.join(CGIT_ROOT, ctx.target);
-        await streamStatic(ctx, file);
+        await streamStatic(ctx, file, {});
     } else {
         // cgit
         await runCgi(ctx, CGIT_BINARY, BASE_ENV);

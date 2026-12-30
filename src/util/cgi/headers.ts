@@ -1,5 +1,5 @@
-import { STATUS_ERROR, STATUS_SUCCESS } from '../constants.js';
-import { createPromise, register } from './events.js';
+import { STATUS_ERROR, STATUS_SUCCESS } from '../http.js';
+import { createPromise, register } from '../events.js';
 
 // Constants
 const HEADER_DELIMITER = ':';
