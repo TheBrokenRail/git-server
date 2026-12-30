@@ -21,7 +21,7 @@ const setupAbort = (signal: AbortSignal, reject: Reject, addCleanup: AddCleanup)
 };
 
 // Create Promise With Easy Event Registration
-export const createPromise = <T>(signal: AbortSignal, executor: Executor<T>) =>
+export const createPromise = <T>(signal: AbortSignal | null, executor: Executor<T>) =>
     new Promise<T>((originalResolve, originalReject) => {
         // Track Cleanup Functions
         const cleanups: Cleanup[] = [];
@@ -46,7 +46,9 @@ export const createPromise = <T>(signal: AbortSignal, executor: Executor<T>) =>
         };
 
         // Handle Aborts
-        setupAbort(signal, reject, addCleanup);
+        if (signal !== null) {
+            setupAbort(signal, reject, addCleanup);
+        }
 
         // Run Executor
         executor(resolve, reject, addCleanup);

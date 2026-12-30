@@ -27,4 +27,6 @@ export const GIT_OPERATIONS = [
     '/info/refs',
     '/git-upload-pack'
 ];
-export const GIT_LFS_OPERATION = '/info/lfs/objects/';
+const GIT_LFS_PATH_SEGMENTS = ['lfs', 'objects'];
+export const GIT_LFS_PATH = path.join(...GIT_LFS_PATH_SEGMENTS);
+export const GIT_LFS_OPERATION = ['', 'info', ...GIT_LFS_PATH_SEGMENTS, ''].join('/');

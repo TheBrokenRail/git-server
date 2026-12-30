@@ -10,8 +10,8 @@ import {
 } from './util/constants.js';
 import { runCgi } from './util/cgi/run.js';
 import { BASE_ENV, GIT_ENV } from './util/env.js';
-import { runLfs } from './lfs.js';
 import { streamStatic } from './util/static.js';
+import { runLfs } from './lfs/run.js';
 
 // Request Context
 export type Context = {
@@ -32,7 +32,7 @@ export const run = async (ctx: Context) => {
         await runCgi(ctx, GIT_BACKEND_BINARY, GIT_ENV);
     } else if (ctx.target.includes(GIT_LFS_OPERATION)) {
         // Git LFS
-        await runLfs(ctx.req, ctx.res);
+        await runLfs(ctx);
     } else if (CGIT_ASSETS.includes(ctx.target)) {
         // cgit Assets
         const file = path.join(CGIT_ROOT, ctx.target);

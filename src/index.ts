@@ -3,10 +3,16 @@ import * as http from 'node:http';
 import { BASE_URL, makeUrl, PORT, STATUS_ERROR } from './util/constants.js';
 import { run } from './router.js';
 
+// Request Timeout
+const REQUEST_TIMEOUT = 5000;
+
 // Create Server
 const server = http.createServer(async (req, res) => {
     // Handle Aborts
     const controller = new AbortController();
+    
+    // Timeout
+    req.setTimeout(REQUEST_TIMEOUT, () => controller.abort());
 
     // Parse Request URL
     const url = makeUrl(req.url);

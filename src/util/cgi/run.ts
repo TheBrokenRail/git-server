@@ -3,7 +3,6 @@ import { createGunzip } from 'node:zlib';
 
 import { type Child, execCgi, kill, wait } from './exec.js';
 import { readHeaders } from './headers.js';
-import { timeout } from './timeout.js';
 import type { Context } from '../../router.js';
 import type { Transform } from 'node:stream';
 
@@ -47,13 +46,10 @@ export const runCgi = async (ctx: Context, executable: string, env: Record<strin
 
     // Process Request
     try {
-        // Run With Timeout
-        await Promise.race([
-            Promise.all([
-                runCgiInternal(ctx, info.child),
-                wait(info.closed)
-            ]),
-            timeout(true, ctx.signal)
+        // Run
+        await Promise.all([
+            runCgiInternal(ctx, info.child),
+            wait(info.closed, ctx.signal)
         ]);
     } finally {
         // Make Sure Process Is Dead
