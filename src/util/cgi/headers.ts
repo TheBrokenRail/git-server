@@ -37,7 +37,7 @@ export const readHeaders = (stdout: NodeJS.ReadableStream, signal: AbortSignal) 
             let statusCode = STATUS_SUCCESS;
             const headers: Record<string, string> = {};
             for (const line of headerText.split(seperator)) {
-                const [originalKey, value] = line.split(HEADER_DELIMITER).map(x => x.toLowerCase());
+                const [originalKey, value] = line.split(HEADER_DELIMITER).map(x => x.trim());
                 if (typeof originalKey === 'string' && typeof value === 'string') {
                     const key = originalKey.toLowerCase();
                     if (key === STATUS_HEADER) {
