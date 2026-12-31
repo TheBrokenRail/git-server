@@ -39,10 +39,7 @@ const runCgiInternal = async ({ req, res, signal }: Context, child: Child) => {
     });
 
     // Wait For It To Finish
-    await Promise.all([
-        request,
-        response
-    ]);
+    await Promise.all([request, response]);
 };
 
 // Run CGI Binary
@@ -51,8 +48,5 @@ export const runCgi = async (ctx: Context, executable: string, env: Record<strin
     const info = await execCgi(ctx, executable, env);
 
     // Process Request
-    await Promise.all([
-        runCgiInternal(ctx, info.child),
-        wait(info.closed)
-    ]);
-}
+    await Promise.all([runCgiInternal(ctx, info.child), wait(info.closed)]);
+};

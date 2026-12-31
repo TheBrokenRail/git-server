@@ -6,19 +6,32 @@ import { createGzip, createZstdDecompress } from 'node:zlib';
 import type { Context } from '../../router.js';
 import {
     HEADER_ALLOWED_ENCODINGS,
-    HEADER_ENCODING, HEADER_LENGTH, HEADER_RANGE, HEADER_TYPE, METHOD_POST, parseAllowedEncodings, STATUS_BAD_RANGE,
+    HEADER_ENCODING,
+    HEADER_LENGTH,
+    HEADER_RANGE,
+    HEADER_TYPE,
+    METHOD_POST,
+    parseAllowedEncodings,
+    STATUS_BAD_RANGE,
     STATUS_BAD_REQUEST,
-    STATUS_NOT_FOUND, STATUS_SUCCESS
+    STATUS_NOT_FOUND,
+    STATUS_SUCCESS
 } from '../../util/http.js';
 import {
     createLfsPath,
     GIT_LFS_COMPRESSED_OBJECT_EXTENSION,
-    GIT_LFS_OBJECT_COMPRESSION_DISK, GIT_LFS_OBJECT_COMPRESSION_NETWORK
+    GIT_LFS_OBJECT_COMPRESSION_DISK,
+    GIT_LFS_OBJECT_COMPRESSION_NETWORK
 } from '../common.js';
 import { streamStatic } from '../../util/static.js';
 import { BASE_URL } from '../../config/server.js';
 import { GIT_LFS_OPERATION, GIT_LFS_PATH } from '../../config/tools.js';
-import { getRequestedLfsObjects, GIT_LFS_BATCH_API, GIT_LFS_BATCH_TYPE, processLfsBatch } from './batch.js';
+import {
+    getRequestedLfsObjects,
+    GIT_LFS_BATCH_API,
+    GIT_LFS_BATCH_TYPE,
+    processLfsBatch
+} from './batch.js';
 import { getLfsIndex } from './cache.js';
 import { getRepo, getRepoDir, parseJson } from './request.js';
 
@@ -104,8 +117,6 @@ export const runLfs = async (ctx: Context) => {
             return;
         }
         const file = path.join(dir, createLfsPath(oid) + GIT_LFS_COMPRESSED_OBJECT_EXTENSION);
-        await streamStatic(ctx, file, {
-            [HEADER_ENCODING]: encoding
-        }, transforms);
+        await streamStatic(ctx, file, { [HEADER_ENCODING]: encoding }, transforms);
     }
 };

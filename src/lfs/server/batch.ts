@@ -18,12 +18,17 @@ const GIT_LFS_BATCH_OBJECT_SIZE_KEY = 'size';
 export const getRequestedLfsObjects = (input: unknown): unknown[] | null => {
     if (
         // Is An Object
-        input !== null && typeof input === 'object' && !Array.isArray(input) &&
+        input !== null &&
+        typeof input === 'object' &&
+        !Array.isArray(input) &&
         // Is The Correct Operation
-        GIT_LFS_BATCH_OPERATION_KEY in input && input[GIT_LFS_BATCH_OPERATION_KEY] === GIT_LFS_BATCH_OPERATION_VALUE &&
-        'transfers' in input && Array.isArray(input.transfers) &&
+        GIT_LFS_BATCH_OPERATION_KEY in input &&
+        input[GIT_LFS_BATCH_OPERATION_KEY] === GIT_LFS_BATCH_OPERATION_VALUE &&
+        'transfers' in input &&
+        Array.isArray(input.transfers) &&
         input.transfers.includes(GIT_LFS_BATCH_TRANSFER_TYPE) &&
-        GIT_LFS_BATCH_HASH_KEY in input && input[GIT_LFS_BATCH_HASH_KEY] === GIT_LFS_BATCH_HASH_VALUE &&
+        GIT_LFS_BATCH_HASH_KEY in input &&
+        input[GIT_LFS_BATCH_HASH_KEY] === GIT_LFS_BATCH_HASH_VALUE &&
         // Contains Objects
         GIT_LFS_BATCH_OBJECTS_KEY in input
     ) {
@@ -44,19 +49,19 @@ type GitLfsBatchObjectSuccess = GitLfsBatchObjectBase & {
     actions: {
         [GIT_LFS_BATCH_OPERATION_VALUE]: {
             href: string;
-        }
-    }
+        };
+    };
 };
 type GitLfsBatchObjectMissing = GitLfsBatchObjectBase & {
     error: {
         code: typeof STATUS_NOT_FOUND;
         message: typeof GIT_LFS_BATCH_OBJECT_MISSING;
-    }
+    };
 };
 type GitLfsBatchResponse = {
     transfer: typeof GIT_LFS_BATCH_TRANSFER_TYPE;
     [GIT_LFS_BATCH_HASH_KEY]: typeof GIT_LFS_BATCH_HASH_VALUE;
-    [GIT_LFS_BATCH_OBJECTS_KEY]: (GitLfsBatchObjectSuccess | GitLfsBatchObjectMissing)[]
+    [GIT_LFS_BATCH_OBJECTS_KEY]: (GitLfsBatchObjectSuccess | GitLfsBatchObjectMissing)[];
 };
 
 // Process "batch" API
@@ -68,8 +73,11 @@ export const processLfsBatch = (base: string, request: unknown[], objects: GitLf
     };
     for (const object of request) {
         if (
-            object !== null && typeof object === 'object' && !Array.isArray(object) &&
-            GIT_LFS_BATCH_OBJECT_HASH_KEY in object && GIT_LFS_BATCH_OBJECT_SIZE_KEY in object
+            object !== null &&
+            typeof object === 'object' &&
+            !Array.isArray(object) &&
+            GIT_LFS_BATCH_OBJECT_HASH_KEY in object &&
+            GIT_LFS_BATCH_OBJECT_SIZE_KEY in object
         ) {
             const { oid, size } = object;
             if (typeof oid === 'string' && typeof size === 'number') {

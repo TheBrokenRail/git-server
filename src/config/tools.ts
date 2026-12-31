@@ -13,11 +13,9 @@ export const CGIT_ASSETS = [
 export const CGIT_BINARY = path.join(CGIT_ROOT, `${CGIT}.cgi`);
 
 // Git Backend
-export const GIT_BACKEND_BINARY = path.sep + path.join('usr', 'libexec', 'git-core', 'git-http-backend');
-export const GIT_OPERATIONS = [
-    '/info/refs',
-    '/git-upload-pack'
-];
+export const GIT_BACKEND_BINARY =
+    path.sep + path.join('usr', 'libexec', 'git-core', 'git-http-backend');
+export const GIT_OPERATIONS = ['/info/refs', '/git-upload-pack'];
 export const GIT_SUFFIX = '.git';
 
 // Git LFS

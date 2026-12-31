@@ -14,7 +14,12 @@ import type { Context } from '../router.js';
 import type { Transform } from 'node:stream';
 
 // Send Static File To Client
-export const streamStatic = async ({ req, res, signal }: Context, path: string, headers: Record<string, string>, transforms: Transform[]) => {
+export const streamStatic = async (
+    { req, res, signal }: Context,
+    path: string,
+    headers: Record<string, string>,
+    transforms: Transform[]
+) => {
     // Check Request
     const method = req.method ?? '';
     if (!METHOD_GET_LIKE.includes(method)) {

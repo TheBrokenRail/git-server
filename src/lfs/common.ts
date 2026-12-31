@@ -14,4 +14,4 @@ export const GIT_LFS_COMPRESSED_OBJECT_EXTENSION = '.zst';
 export const createLfsPath = (hash: string): string => {
     // https://github.com/git-lfs/git-lfs/blob/main/docs/spec.md
     return path.join(hash.substring(0, 2), hash.substring(2, 4), hash);
-}
+};

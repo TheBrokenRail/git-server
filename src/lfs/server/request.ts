@@ -25,8 +25,7 @@ export const parseJson = ({ req, signal }: Context) =>
     });
 
 // Get Correct Repository Path
-export const getRepoDir = (repo: string) =>
-    path.join(ROOT, ...repo.split('/'));
+export const getRepoDir = (repo: string) => path.join(ROOT, ...repo.split('/'));
 export const getRepo = (repo: string) => {
     repo = repo.trim();
     if (repo.length === 0) {
@@ -35,9 +34,6 @@ export const getRepo = (repo: string) => {
     if (repo.endsWith(GIT_SUFFIX)) {
         repo = repo.slice(0, -GIT_SUFFIX.length);
     }
-    const options = [
-        repo,
-        repo + GIT_SUFFIX
-    ];
+    const options = [repo, repo + GIT_SUFFIX];
     return options.find(dir => existsSync(getRepoDir(dir)));
 };

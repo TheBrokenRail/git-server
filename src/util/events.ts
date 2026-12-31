@@ -53,7 +53,12 @@ export const createPromise = <T>(signal: AbortSignal, executor: Executor<T>) =>
     });
 
 // Register Events
-export const register = (addCleanup: AddCleanup, obj: EventEmitter, type: string, listener: Listener) => {
+export const register = (
+    addCleanup: AddCleanup,
+    obj: EventEmitter,
+    type: string,
+    listener: Listener
+) => {
     obj.on(type, listener);
     addCleanup(() => obj.off(type, listener));
 };

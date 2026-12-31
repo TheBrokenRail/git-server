@@ -17,7 +17,11 @@ type ChildInfo = {
 };
 
 // Execute CGI Binary
-export const execCgi = async ({ req, url, signal }: Context, executable: string, env: Record<string, string>): Promise<ChildInfo> => {
+export const execCgi = async (
+    { req, url, signal }: Context,
+    executable: string,
+    env: Record<string, string>
+): Promise<ChildInfo> => {
     // Spawn
     console.log(`Running CGI Binary: ${executable}`);
     const child = spawn(executable, [], {

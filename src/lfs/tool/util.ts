@@ -32,9 +32,7 @@ export class Tracker {
 }
 
 // Read Directory
-const readdir = (dir: string) =>
-    fs.readdirSync(dir)
-        .map(entry => path.join(dir, entry));
+const readdir = (dir: string) => fs.readdirSync(dir).map(entry => path.join(dir, entry));
 export const getObjects = (dir: string) => {
     const out: string[] = [];
     for (const a of readdir(dir)) {
