@@ -73,10 +73,7 @@ export const runLfs = async (ctx: Context) => {
                     [HEADER_TYPE]: GIT_LFS_BATCH_TYPE
                 });
                 const stream = Readable.from([out]);
-                await pipeline(stream, res, {
-                    end: false,
-                    signal
-                });
+                await pipeline(stream, res, { signal });
                 return;
             }
         }

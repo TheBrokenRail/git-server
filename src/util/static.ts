@@ -45,10 +45,7 @@ export const streamStatic = async (
     try {
         res.writeHead(STATUS_SUCCESS, headers);
         if (method !== METHOD_HEAD) {
-            await pipeline(file, ...transforms, res, {
-                end: false,
-                signal
-            });
+            await pipeline(file, ...transforms, res, { signal });
         }
     } finally {
         // Close File

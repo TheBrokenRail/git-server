@@ -34,10 +34,7 @@ const runCgiInternal = async ({ req, res, signal }: Context, child: Child) => {
     if (headers.firstBodyChunk.length > 0) {
         res.write(headers.firstBodyChunk);
     }
-    const response = pipeline(child.stdout, res, {
-        end: false,
-        signal
-    });
+    const response = pipeline(child.stdout, res, { signal });
 
     // Wait For It To Finish
     await Promise.all([request, response]);
