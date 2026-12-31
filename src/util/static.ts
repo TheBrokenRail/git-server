@@ -1,38 +1,50 @@
-import * as fs from 'node:fs';
-import { once } from 'node:events';
+import { createReadStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
 import { pipeline } from 'node:stream/promises';
 
-import { STATUS_BAD_REQUEST, STATUS_NOT_FOUND, STATUS_SUCCESS } from './http.js';
+import {
+    HEADER_LENGTH,
+    METHOD_GET_LIKE,
+    METHOD_HEAD,
+    STATUS_BAD_REQUEST,
+    STATUS_NOT_FOUND,
+    STATUS_SUCCESS
+} from './http.js';
 import type { Context } from '../router.js';
 import type { Transform } from 'node:stream';
 
 // Send Static File To Client
 export const streamStatic = async ({ req, res, signal }: Context, path: string, headers: Record<string, string>, transforms: Transform[]) => {
     // Check Request
-    if (req.method !== 'GET') {
+    const method = req.method ?? '';
+    if (!METHOD_GET_LIKE.includes(method)) {
         res.writeHead(STATUS_BAD_REQUEST);
         return;
     }
 
     // Open File
     console.log(`Streaming Static File: ${path}`);
-    const file = fs.createReadStream(path);
+    try {
+        // Make Sure File Exists + Get Size
+        const { size } = await stat(path);
+        if (transforms.length === 0) {
+            headers[HEADER_LENGTH] = size.toString();
+        }
+    } catch {
+        res.writeHead(STATUS_NOT_FOUND);
+        return;
+    }
+    const file = createReadStream(path);
 
     // Stream File
     try {
-        // Wait For File To Open
-        try {
-            await once(file, 'open', { signal });
-        } catch {
-            res.writeHead(STATUS_NOT_FOUND);
-            return;
-        }
-        // Send Data
         res.writeHead(STATUS_SUCCESS, headers);
-        await pipeline(file, ...transforms, res, {
-            end: false,
-            signal
-        });
+        if (method !== METHOD_HEAD) {
+            await pipeline(file, ...transforms, res, {
+                end: false,
+                signal
+            });
+        }
     } finally {
         // Close File
         file.destroy();

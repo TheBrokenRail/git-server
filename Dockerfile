@@ -52,7 +52,8 @@ RUN apk add --no-cache \
 # Setup cgit
 ARG CGIT_PREFIX
 COPY --from=builder "/${CGIT_PREFIX}" "/${CGIT_PREFIX}/"
-RUN mkdir -p /var/cache/cgit
+ENV CGIT_CACHE="/var/cache/cgit"
+RUN mkdir -p "${CGIT_CACHE}"
 COPY config/cgit.conf /etc/cgitrc
 
 # Setup HTTP Server

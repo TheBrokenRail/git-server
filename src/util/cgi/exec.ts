@@ -3,7 +3,7 @@ import type { Readable, Writable } from 'node:stream';
 
 import type { Context } from '../../router.js';
 import { createPromise, register } from '../events.js';
-import { HEADER_TYPE } from '../http.js';
+import { HEADER_TYPE, METHOD_GET } from '../http.js';
 
 // Exit Status
 // https://nodejs.org/api/child_process.html#event-close
@@ -29,7 +29,7 @@ export const execCgi = async ({ req, url, signal }: Context, executable: string,
             SERVER_NAME: url.hostname,
             SERVER_PORT: url.port,
             HTTP_HOST: url.host,
-            REQUEST_METHOD: req.method ?? 'GET',
+            REQUEST_METHOD: req.method ?? METHOD_GET,
             REQUEST_URI: url.pathname + url.search,
             QUERY_STRING: url.search.slice(1),
             REMOTE_ADDR: req.socket.remoteAddress ?? '',
@@ -39,6 +39,8 @@ export const execCgi = async ({ req, url, signal }: Context, executable: string,
             CONTENT_TYPE: req.headers[HEADER_TYPE] ?? undefined
         },
         stdio: ['pipe', 'pipe', 'inherit'],
+        // Kill Using Abort Signal
+        killSignal: 'SIGKILL',
         signal
     });
 
@@ -46,9 +48,7 @@ export const execCgi = async ({ req, url, signal }: Context, executable: string,
     child.on('error', () => {
         // Ignore Uncaught Errors
     });
-    // This intentionally ignores aborts.
-    // Because "kill" may use it after an abort.
-    const closed = createPromise<ExitStatus>(null, (resolve, _, addCleanup) => {
+    const closed = createPromise<ExitStatus>(signal, (resolve, _, addCleanup) => {
         register(addCleanup, child, 'close', (...args: ExitStatus) => resolve(args));
     });
 
@@ -65,45 +65,9 @@ export const execCgi = async ({ req, url, signal }: Context, executable: string,
     };
 };
 
-// Kill Timeout
-// Maximum time allowed for a process to gracefully exit.
-const KILL_TIMEOUT = 1000;
-
-// Kill A Process
-export const kill = async ({ child, closed }: ChildInfo) => {
-    // Check If Already Dead
-    const isDead = () => child.exitCode !== null || child.signalCode !== null;
-    if (isDead()) {
-        await closed;
-        return;
-    }
-
-    // Kill Nicely
-    child.kill('SIGTERM');
-    const controller = new AbortController();
-    await Promise.race([
-        closed,
-        createPromise<void>(controller.signal, (resolve, _, addCleanup) => {
-            const timer = setTimeout(resolve, KILL_TIMEOUT);
-            addCleanup(() => clearTimeout(timer));
-        })
-    ]);
-    controller.abort();
-
-    // Make Sure It Is Dead
-    if (!isDead()) {
-        child.kill('SIGKILL');
-    }
-    await closed;
-};
-
 // Wait For Process To Exit
-export const wait = async (closed: Promise<ExitStatus>, abortSignal: AbortSignal) => {
-    const [code, signal] = await Promise.race([
-        closed,
-        // Explicitly listen for aborts, since "closed" does not.
-        createPromise<never>(abortSignal, () => {})
-    ]);
+export const wait = async (closed: Promise<ExitStatus>) => {
+    const [code, signal] = await closed;
     const makeMessage = (type: string, value: unknown) => `CGI Exited With ${type}: ${value}`;
     if (code !== null && code !== 0) {
         throw new Error(makeMessage('Code', code));

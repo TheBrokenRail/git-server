@@ -1,18 +1,23 @@
 import { pipeline } from 'node:stream/promises';
 import { createGunzip } from 'node:zlib';
 
-import { type Child, execCgi, kill, wait } from './exec.js';
+import { type Child, execCgi, wait } from './exec.js';
 import { readHeaders } from './headers.js';
 import type { Context } from '../../router.js';
 import type { Transform } from 'node:stream';
-import { HEADER_ENCODING } from '../http.js';
+import { HEADER_ENCODING, STATUS_BAD_REQUEST } from '../http.js';
 
 // Actually Handle Request/Response
 const runCgiInternal = async ({ req, res, signal }: Context, child: Child) => {
     // Pipe Request To Process
     const requestTransforms: Transform[] = [];
-    if (req.headers[HEADER_ENCODING]?.toLowerCase() === 'gzip') {
+    const requestEncoding = (req.headers[HEADER_ENCODING] ?? '').toLowerCase().trim();
+    if (requestEncoding === 'gzip') {
         requestTransforms.push(createGunzip());
+    } else if (requestEncoding.length > 0) {
+        // Unsupported Encoding
+        res.writeHead(STATUS_BAD_REQUEST);
+        return;
     }
     const request = pipeline(req, ...requestTransforms, child.stdin, { signal });
 
@@ -46,14 +51,8 @@ export const runCgi = async (ctx: Context, executable: string, env: Record<strin
     const info = await execCgi(ctx, executable, env);
 
     // Process Request
-    try {
-        // Run
-        await Promise.all([
-            runCgiInternal(ctx, info.child),
-            wait(info.closed, ctx.signal)
-        ]);
-    } finally {
-        // Make Sure Process Is Dead
-        await kill(info);
-    }
+    await Promise.all([
+        runCgiInternal(ctx, info.child),
+        wait(info.closed)
+    ]);
 }

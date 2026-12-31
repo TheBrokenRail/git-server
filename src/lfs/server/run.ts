@@ -6,7 +6,7 @@ import { createGzip, createZstdDecompress } from 'node:zlib';
 import type { Context } from '../../router.js';
 import {
     HEADER_ALLOWED_ENCODINGS,
-    HEADER_ENCODING, HEADER_TYPE, parseAllowedEncodings,
+    HEADER_ENCODING, HEADER_LENGTH, HEADER_RANGE, HEADER_TYPE, METHOD_POST, parseAllowedEncodings, STATUS_BAD_RANGE,
     STATUS_BAD_REQUEST,
     STATUS_NOT_FOUND, STATUS_SUCCESS
 } from '../../util/http.js';
@@ -41,9 +41,12 @@ export const runLfs = async (ctx: Context) => {
     const data = await getLfsIndex(ctx, dir);
 
     // Operations
-    if (req.method === 'POST' && oid === GIT_LFS_BATCH_API) {
+    if (req.method === METHOD_POST && oid === GIT_LFS_BATCH_API) {
         // Batch
-        if (req.headers[HEADER_TYPE]?.toLowerCase() === GIT_LFS_BATCH_TYPE) {
+        if (
+            req.headers[HEADER_TYPE]?.toLowerCase() === GIT_LFS_BATCH_TYPE &&
+            !(HEADER_ENCODING in req.headers)
+        ) {
             // Parse + Verify Request
             const input = await parseJson(ctx);
             const requestedObjects = getRequestedLfsObjects(input);
@@ -53,7 +56,8 @@ export const runLfs = async (ctx: Context) => {
                 const out = processLfsBatch(base, requestedObjects, data);
                 // Send Response
                 res.writeHead(STATUS_SUCCESS, {
-                    [HEADER_TYPE]: GIT_LFS_BATCH_TYPE
+                    [HEADER_TYPE]: GIT_LFS_BATCH_TYPE,
+                    [HEADER_LENGTH]: out.length
                 });
                 const stream = Readable.from([out]);
                 await pipeline(stream, res, {
@@ -67,12 +71,12 @@ export const runLfs = async (ctx: Context) => {
         // Invalid Request
         res.writeHead(STATUS_BAD_REQUEST);
     } else {
-        // Block "Range" Header
+        // Block Partial Requests
         // When the client sets this, it also disables compression.
         // Ask the client to re-send the request.
-        if ('range' in req.headers) {
+        if (HEADER_RANGE in req.headers) {
             // https://github.com/git-lfs/git-lfs/blob/b84b33847fe6458f36ef521534dc0eac953cb379/tq/basic_download.go#L143
-            res.writeHead(416);
+            res.writeHead(STATUS_BAD_RANGE);
             return;
         }
 
