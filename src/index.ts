@@ -6,7 +6,7 @@ import { run } from './router.js';
 import { BASE_URL, makeUrl, PORT } from './config/server.js';
 
 // Request Timeout
-const REQUEST_TIMEOUT = 5000;
+const REQUEST_TIMEOUT = 30000;
 
 // Create Server
 const server = http.createServer(async (req, res) => {

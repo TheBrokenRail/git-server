@@ -13,8 +13,6 @@ export const METHOD_POST = 'POST';
 
 // Headers
 export const HEADER_ENCODING = 'content-encoding';
-export const HEADER_TYPE = 'content-type';
-export const HEADER_LENGTH = 'content-length';
 export const HEADER_ALLOWED_ENCODINGS = 'accept-encoding';
 export const HEADER_RANGE = 'range';
 export const parseAllowedEncodings = (value: string) =>
@@ -23,3 +21,6 @@ export const parseAllowedEncodings = (value: string) =>
             .toLowerCase()
             .split(';')[0]!)
         .filter(str => str.length > 0);
+export const HEADER_TYPE = 'content-type';
+export const HEADER_LENGTH = 'content-length';
+export const HEADER_GIT_PROTOCOL = 'git-protocol';

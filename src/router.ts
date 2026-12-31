@@ -13,6 +13,7 @@ import {
     GIT_LFS_OPERATION,
     GIT_OPERATIONS
 } from './config/tools.js';
+import { HEADER_GIT_PROTOCOL } from './util/http.js';
 
 // Request Context
 export type Context = {
@@ -30,7 +31,12 @@ export type Context = {
 export const run = async (ctx: Context) => {
     if (GIT_OPERATIONS.some(operation => ctx.target.endsWith(operation))) {
         // Git HTTP Backend
-        await runCgi(ctx, GIT_BACKEND_BINARY, GIT_ENV);
+        const env: Record<string, string> = { ...GIT_ENV };
+        const protocol = ctx.req.headers[HEADER_GIT_PROTOCOL];
+        if (typeof protocol === 'string') {
+            env['HTTP_GIT_PROTOCOL'] = protocol;
+        }
+        await runCgi(ctx, GIT_BACKEND_BINARY, env);
     } else if (ctx.target.includes(GIT_LFS_OPERATION)) {
         // Git LFS
         await runLfs(ctx);

@@ -24,19 +24,21 @@ export const execCgi = async ({ req, url, signal }: Context, executable: string,
         env: {
             ...process.env,
             ...env,
+            // Standard CGI Variables
             GATEWAY_INTERFACE: 'CGI/1.1',
             SERVER_PROTOCOL: `HTTP/${req.httpVersion}`,
             SERVER_NAME: url.hostname,
             SERVER_PORT: url.port,
-            HTTP_HOST: url.host,
             REQUEST_METHOD: req.method ?? METHOD_GET,
-            REQUEST_URI: url.pathname + url.search,
             QUERY_STRING: url.search.slice(1),
             REMOTE_ADDR: req.socket.remoteAddress ?? '',
-            SCRIPT_FILENAME: executable,
             SCRIPT_NAME: '',
             PATH_INFO: url.pathname,
-            CONTENT_TYPE: req.headers[HEADER_TYPE] ?? undefined
+            CONTENT_TYPE: req.headers[HEADER_TYPE] ?? undefined,
+            // Non-Standard CGI Variables
+            HTTP_HOST: url.host,
+            REQUEST_URI: url.pathname + url.search,
+            SCRIPT_FILENAME: executable
         },
         stdio: ['pipe', 'pipe', 'inherit'],
         // Kill Using Abort Signal

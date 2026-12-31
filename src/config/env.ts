@@ -8,7 +8,10 @@ export const BASE_ENV = {
 // Git Environment
 const GIT_CONFIG = Object.entries({
     'http.receivepack': 'false',
-    'safe.directory': `${ROOT}/*`
+    'http.uploadpack': 'true',
+    'safe.directory': `${ROOT}/*`,
+    'uploadpack.allowFilter': 'true',
+    'uploadpack.allowAnySHA1InWant': 'true'
 });
 export const GIT_ENV = {
     ...BASE_ENV,
