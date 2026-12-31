@@ -1,11 +1,11 @@
-import { pipeline } from 'node:stream/promises';
+import type { Transform } from 'node:stream';
 import { createGunzip } from 'node:zlib';
+import { pipeline } from 'node:stream/promises';
 
 import { type Child, execCgi, wait } from './exec.js';
-import { readHeaders } from './headers.js';
-import type { Context } from '../../router.js';
-import type { Transform } from 'node:stream';
 import { HEADER_ENCODING, STATUS_BAD_REQUEST } from '../http.js';
+import type { Context } from '../../router.js';
+import { readHeaders } from './headers.js';
 
 // Actually Handle Request/Response
 const runCgiInternal = async ({ req, res, signal }: Context, child: Child) => {
@@ -25,6 +25,7 @@ const runCgiInternal = async ({ req, res, signal }: Context, child: Child) => {
     const headers = await Promise.race([
         readHeaders(child.stdout, signal),
         // This makes sure errors are handled.
+        // oxlint-disable-next-line promise/avoid-new no-empty-function
         request.then(() => new Promise<never>(() => {}))
     ]);
     res.writeHead(headers.statusCode, headers.headers);
@@ -34,8 +35,8 @@ const runCgiInternal = async ({ req, res, signal }: Context, child: Child) => {
         res.write(headers.firstBodyChunk);
     }
     const response = pipeline(child.stdout, res, {
-        signal,
-        end: false
+        end: false,
+        signal
     });
 
     // Wait For It To Finish

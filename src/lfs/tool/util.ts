@@ -1,8 +1,8 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
 
 import { GIT_LFS_OBJECT_COMPRESSION_DISK } from '../common.js';
-import { execFileSync } from 'node:child_process';
 
 // Logger
 export class Tracker {
@@ -32,13 +32,13 @@ export class Tracker {
 }
 
 // Read Directory
-const readdir = (dir: string) => fs.readdirSync(dir).map(entry => path.join(dir, entry));
+const readdir = (dir: string) => readdirSync(dir).map(entry => join(dir, entry));
 export const getObjects = (dir: string) => {
     const out: string[] = [];
     for (const a of readdir(dir)) {
         for (const b of readdir(a)) {
             for (const c of readdir(b)) {
-                if (fs.statSync(c).isFile()) {
+                if (statSync(c).isFile()) {
                     out.push(c);
                 }
             }
@@ -49,12 +49,12 @@ export const getObjects = (dir: string) => {
 
 // Execute Compression Tool
 export const execTool = (input: string, output: string, args: string[]) => {
-    if (fs.existsSync(output)) {
+    if (existsSync(output)) {
         throw new Error(`Output Already Exists: ${output}`);
     }
     const cmd = [GIT_LFS_OBJECT_COMPRESSION_DISK, '-q', ...args, '-o', output, input] as const;
     execFileSync(cmd[0], cmd.slice(1), { stdio: 'inherit' });
-    if (!fs.existsSync(output)) {
+    if (!existsSync(output)) {
         throw new Error(`Output Not Created: ${output}`);
     }
 };

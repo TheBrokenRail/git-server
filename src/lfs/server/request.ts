@@ -1,10 +1,10 @@
-import * as path from 'node:path';
 import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
-import type { Context } from '../../router.js';
 import { createPromise, register } from '../../util/events.js';
-import { ROOT } from '../../config/server.js';
+import type { Context } from '../../router.js';
 import { GIT_SUFFIX } from '../../config/tools.js';
+import { ROOT } from '../../config/server.js';
 
 // Parse JSON
 export const parseJson = ({ req, signal }: Context) =>
@@ -25,7 +25,7 @@ export const parseJson = ({ req, signal }: Context) =>
     });
 
 // Get Correct Repository Path
-export const getRepoDir = (repo: string) => path.join(ROOT, ...repo.split('/'));
+export const getRepoDir = (repo: string) => join(ROOT, ...repo.split('/'));
 export const getRepo = (repo: string) => {
     repo = repo.trim();
     if (repo.length === 0) {

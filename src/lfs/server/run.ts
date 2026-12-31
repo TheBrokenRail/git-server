@@ -1,9 +1,21 @@
-import * as path from 'node:path';
 import { Readable, type Transform } from 'node:stream';
-import { pipeline } from 'node:stream/promises';
 import { createGzip, createZstdDecompress } from 'node:zlib';
+import { join } from 'node:path';
+import { pipeline } from 'node:stream/promises';
 
-import type { Context } from '../../router.js';
+import {
+    GIT_LFS_BATCH_API,
+    GIT_LFS_BATCH_TYPE,
+    getRequestedLfsObjects,
+    processLfsBatch
+} from './batch.js';
+import {
+    GIT_LFS_COMPRESSED_OBJECT_EXTENSION,
+    GIT_LFS_OBJECT_COMPRESSION_DISK,
+    GIT_LFS_OBJECT_COMPRESSION_NETWORK,
+    createLfsPath
+} from '../common.js';
+import { GIT_LFS_OPERATION, GIT_LFS_PATH } from '../../config/tools.js';
 import {
     HEADER_ALLOWED_ENCODINGS,
     HEADER_ENCODING,
@@ -11,29 +23,17 @@ import {
     HEADER_RANGE,
     HEADER_TYPE,
     METHOD_POST,
-    parseAllowedEncodings,
     STATUS_BAD_RANGE,
     STATUS_BAD_REQUEST,
     STATUS_NOT_FOUND,
-    STATUS_SUCCESS
+    STATUS_SUCCESS,
+    parseAllowedEncodings
 } from '../../util/http.js';
-import {
-    createLfsPath,
-    GIT_LFS_COMPRESSED_OBJECT_EXTENSION,
-    GIT_LFS_OBJECT_COMPRESSION_DISK,
-    GIT_LFS_OBJECT_COMPRESSION_NETWORK
-} from '../common.js';
-import { streamStatic } from '../../util/static.js';
-import { BASE_URL } from '../../config/server.js';
-import { GIT_LFS_OPERATION, GIT_LFS_PATH } from '../../config/tools.js';
-import {
-    getRequestedLfsObjects,
-    GIT_LFS_BATCH_API,
-    GIT_LFS_BATCH_TYPE,
-    processLfsBatch
-} from './batch.js';
-import { getLfsIndex } from './cache.js';
 import { getRepo, getRepoDir, parseJson } from './request.js';
+import { BASE_URL } from '../../config/server.js';
+import type { Context } from '../../router.js';
+import { getLfsIndex } from './cache.js';
+import { streamStatic } from '../../util/static.js';
 
 // Run LFS
 export const runLfs = async (ctx: Context) => {
@@ -50,7 +50,7 @@ export const runLfs = async (ctx: Context) => {
     }
 
     // Get Repository
-    const dir = path.join(getRepoDir(repo), GIT_LFS_PATH);
+    const dir = join(getRepoDir(repo), GIT_LFS_PATH);
     const data = await getLfsIndex(ctx, dir);
 
     // Operations
@@ -69,8 +69,8 @@ export const runLfs = async (ctx: Context) => {
                 const out = processLfsBatch(base, requestedObjects, data);
                 // Send Response
                 res.writeHead(STATUS_SUCCESS, {
-                    [HEADER_TYPE]: GIT_LFS_BATCH_TYPE,
-                    [HEADER_LENGTH]: out.length
+                    [HEADER_LENGTH]: out.length,
+                    [HEADER_TYPE]: GIT_LFS_BATCH_TYPE
                 });
                 const stream = Readable.from([out]);
                 await pipeline(stream, res, {
@@ -116,7 +116,7 @@ export const runLfs = async (ctx: Context) => {
             res.writeHead(STATUS_NOT_FOUND);
             return;
         }
-        const file = path.join(dir, createLfsPath(oid) + GIT_LFS_COMPRESSED_OBJECT_EXTENSION);
+        const file = join(dir, createLfsPath(oid) + GIT_LFS_COMPRESSED_OBJECT_EXTENSION);
         await streamStatic(ctx, file, { [HEADER_ENCODING]: encoding }, transforms);
     }
 };

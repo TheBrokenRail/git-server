@@ -1,6 +1,6 @@
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
 import { pipeline } from 'node:stream/promises';
+import { stat } from 'node:fs/promises';
 
 import {
     HEADER_LENGTH,

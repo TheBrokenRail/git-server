@@ -1,12 +1,15 @@
-import type { EventEmitter } from 'node:events';
-
 // Types
 type Resolve<T> = (value: T) => void;
 type Reject = (e: Error) => void;
+// oxlint-disable-next-line typescript/no-explicit-any
 type Listener = (...args: any[]) => void;
 type Cleanup = () => void;
 type AddCleanup = (func: Cleanup) => void;
 type Executor<T> = (resolve: Resolve<T>, reject: Reject, addCleanup: AddCleanup) => void;
+type EventEmitter = {
+    on: (event: string, listener: Listener) => void;
+    off: (event: string, listener: Listener) => void;
+};
 
 // Setup Abort Handling
 const setupAbort = (signal: AbortSignal, reject: Reject, addCleanup: AddCleanup) => {
@@ -22,6 +25,7 @@ const setupAbort = (signal: AbortSignal, reject: Reject, addCleanup: AddCleanup)
 
 // Create Promise With Easy Event Registration
 export const createPromise = <T>(signal: AbortSignal, executor: Executor<T>) =>
+    // oxlint-disable-next-line promise/avoid-new promise/param-names
     new Promise<T>((originalResolve, originalReject) => {
         // Track Cleanup Functions
         const cleanups: Cleanup[] = [];

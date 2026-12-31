@@ -1,0 +1,86 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "categories": {
+        "correctness": "error",
+        "style": "error",
+        "suspicious": "error"
+    },
+    "ignorePatterns": ["/node_modules/**", "/build/**"],
+    "options": {
+        "denyWarnings": true,
+        "reportUnusedDisableDirectives": "error",
+        "typeAware": true,
+        "typeCheck": true
+    },
+    "plugins": ["typescript", "oxc", "import", "promise", "eslint"],
+    "rules": {
+        "arrow-body-style": ["error", "as-needed"],
+        "curly": "error",
+        "default-case": "error",
+        "eqeqeq": "error",
+        "func-style": ["error", "expression"],
+        "id-length": "off",
+        "sort-keys": [
+            "error",
+            "asc",
+            {
+                "allowLineSeparatedGroups": true
+            }
+        ],
+        "import/consistent-type-specifier-style": [
+            "error",
+            "prefer-top-level-if-only-type-imports"
+        ],
+        "import/exports-last": "off",
+        "import/extensions": [
+            "error",
+            "always",
+            { "checkTypeImports": true, "ignorePackages": true }
+        ],
+        "import/group-exports": "off",
+        "import/no-default-export": "error",
+        "import/no-named-export": "off",
+        "import/no-unassigned-import": "error",
+        "import/prefer-default-export": "off",
+        "import/no-nodejs-modules": "off",
+        "max-params": "off",
+        "max-statements": "off",
+        "no-duplicate-imports": "error",
+        "no-empty": "error",
+        "no-empty-function": "error",
+        "no-eq-null": "error",
+        "no-implicit-globals": "error",
+        "no-lonely-if": "error",
+        "no-magic-numbers": "off",
+        "no-redeclare": "error",
+        "no-shadow": "error",
+        "no-ternary": "off",
+        "no-unused-vars": "error",
+        "no-var": "error",
+        "one-var": ["error", "never"],
+        "oxc/bad-bitwise-operator": "error",
+        "oxc/no-const-enum": "error",
+        "prefer-const": ["error", { "destructuring": "any" }],
+        "promise/catch-or-return": "error",
+        "radix": "error",
+        "sort-imports": [
+            "error",
+            {
+                "allowSeparatedGroups": true,
+                "memberSyntaxSortOrder": ["all", "multiple", "single", "none"]
+            }
+        ],
+        "typescript/consistent-type-definitions": ["error", "type"],
+        "typescript/consistent-type-exports": [
+            "error",
+            { "fixMixedExportsWithInlineTypeSpecifier": true }
+        ],
+        "typescript/consistent-type-imports": ["error", { "fixStyle": "inline-type-imports" }],
+        "typescript/no-deprecated": "error",
+        "typescript/no-explicit-any": "error",
+        "typescript/no-unnecessary-condition": [
+            "error",
+            { "allowConstantLoopConditions": "only-allowed-literals" }
+        ]
+    }
+}

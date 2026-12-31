@@ -21,7 +21,7 @@ export const readHeaders = (stdout: NodeJS.ReadableStream, signal: AbortSignal) 
         let data = Buffer.alloc(0);
         const onData = (chunk: Buffer) => {
             data = Buffer.concat([data, chunk]);
-            const end = HEADER_ENDS.find(end => data.includes(end));
+            const end = HEADER_ENDS.find(x => data.includes(x));
             if (end === undefined) {
                 // Not Done Reading Headers
                 return;
@@ -37,27 +37,25 @@ export const readHeaders = (stdout: NodeJS.ReadableStream, signal: AbortSignal) 
             let statusCode = STATUS_SUCCESS;
             const headers: Record<string, string> = {};
             for (const line of headerText.split(seperator)) {
-                const colon = line.indexOf(HEADER_DELIMITER);
-                if (colon === -1) {
-                    continue;
-                }
-                const key = line.slice(0, colon).trim().toLowerCase();
-                const value = line.slice(colon + 1).trim();
-                if (key === STATUS_HEADER) {
-                    const statusText = (value.split(' ')[0] ?? '').trim();
-                    const status = parseInt(statusText, 10);
-                    statusCode = !isNaN(status) ? status : STATUS_ERROR;
-                } else {
-                    headers[key] = value;
+                const [originalKey, value] = line.split(HEADER_DELIMITER).map(x => x.toLowerCase());
+                if (typeof originalKey === 'string' && typeof value === 'string') {
+                    const key = originalKey.toLowerCase();
+                    if (key === STATUS_HEADER) {
+                        const statusText = (value.split(' ')[0] ?? '').trim();
+                        const status = parseInt(statusText, 10);
+                        statusCode = !isNaN(status) ? status : STATUS_ERROR;
+                    } else {
+                        headers[key] = value;
+                    }
                 }
             }
 
             // Return
             stdout.pause();
             resolve({
-                statusCode,
+                firstBodyChunk,
                 headers,
-                firstBodyChunk
+                statusCode
             });
         };
 

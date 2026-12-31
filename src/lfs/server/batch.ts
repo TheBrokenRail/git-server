@@ -67,9 +67,9 @@ type GitLfsBatchResponse = {
 // Process "batch" API
 export const processLfsBatch = (base: string, request: unknown[], objects: GitLfsIndexMap) => {
     const out: GitLfsBatchResponse = {
-        transfer: GIT_LFS_BATCH_TRANSFER_TYPE,
         hash_algo: GIT_LFS_BATCH_HASH_VALUE,
-        objects: []
+        objects: [],
+        transfer: GIT_LFS_BATCH_TRANSFER_TYPE
     };
     for (const object of request) {
         if (
@@ -84,22 +84,22 @@ export const processLfsBatch = (base: string, request: unknown[], objects: GitLf
                 // Found Valid Object!
                 if (objects.get(oid) === size) {
                     out.objects.push({
-                        oid,
-                        size,
                         actions: {
                             download: {
                                 href: base + oid
                             }
-                        }
+                        },
+                        oid,
+                        size
                     });
                 } else {
                     out.objects.push({
-                        oid,
-                        size,
                         error: {
                             code: STATUS_NOT_FOUND,
                             message: GIT_LFS_BATCH_OBJECT_MISSING
-                        }
+                        },
+                        oid,
+                        size
                     });
                 }
             }

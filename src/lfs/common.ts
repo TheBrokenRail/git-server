@@ -1,4 +1,4 @@
-import * as path from 'node:path';
+import { join } from 'node:path';
 
 // Index File
 export const GIT_LFS_INDEX = 'index.json';
@@ -11,7 +11,6 @@ export const GIT_LFS_OBJECT_COMPRESSION_NETWORK = 'gzip';
 export const GIT_LFS_COMPRESSED_OBJECT_EXTENSION = '.zst';
 
 // Create Path From Hash
-export const createLfsPath = (hash: string): string => {
+export const createLfsPath = (hash: string): string =>
     // https://github.com/git-lfs/git-lfs/blob/main/docs/spec.md
-    return path.join(hash.substring(0, 2), hash.substring(2, 4), hash);
-};
+    join(hash.substring(0, 2), hash.substring(2, 4), hash);

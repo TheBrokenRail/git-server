@@ -1,14 +1,14 @@
-import * as fs from 'node:fs';
-import * as path from 'node:path';
+import { basename, join } from 'node:path';
+import { rmSync, statSync, writeFileSync } from 'node:fs';
 
 import {
-    createLfsPath,
     GIT_LFS_COMPRESSED_OBJECT_EXTENSION,
     GIT_LFS_INDEX,
-    type GitLfsIndex
+    type GitLfsIndex,
+    createLfsPath
 } from '../common.js';
+import { Tracker, execTool, getObjects } from './util.js';
 import { GIT_LFS_PATH } from '../../config/tools.js';
-import { execTool, getObjects, Tracker } from './util.js';
 
 // Flags
 const isSet = (name: string) => process.argv.includes(`--${name}`);
@@ -16,15 +16,15 @@ const deleteUncompressed = isSet('rm');
 const dontCompress = isSet('no-compress');
 
 // Get Specified Repository
-const root = process.argv[2];
+const [, , root] = process.argv;
 if (root === undefined) {
     throw new Error('Missing Repository');
 }
-const lfs = path.join(root, GIT_LFS_PATH);
+const lfs = join(root, GIT_LFS_PATH);
 
 // Remove Old Index
-const index = path.join(lfs, GIT_LFS_INDEX);
-fs.rmSync(index, { force: true });
+const index = join(lfs, GIT_LFS_INDEX);
+rmSync(index, { force: true });
 
 // Handle Existing Compressed Files
 const uncompressed = new Tracker('Uncompressed');
@@ -40,7 +40,7 @@ for (const file of files) {
             uncompressed.track();
         }
         // Remove Old Compressed File
-        fs.rmSync(file);
+        rmSync(file);
     } else {
         newFiles.push(file);
     }
@@ -52,19 +52,19 @@ const found = new Tracker('Found');
 const objects: GitLfsIndex = [];
 for (const file of newFiles) {
     // Store Object Name + Size
-    const name = path.basename(file);
-    objects.push([name, fs.statSync(file).size]);
+    const name = basename(file);
+    objects.push([name, statSync(file).size]);
     found.track();
 }
 objects.sort((a, b) => a[0].localeCompare(b[0]));
-fs.writeFileSync(index, JSON.stringify(objects));
+writeFileSync(index, JSON.stringify(objects));
 found.end();
 
 // Compress Data
 const compressed = new Tracker('Compressed');
 const toDelete: string[] = [];
 for (const [object] of objects) {
-    const file = path.join(lfs, createLfsPath(object));
+    const file = join(lfs, createLfsPath(object));
     const out = file + GIT_LFS_COMPRESSED_OBJECT_EXTENSION;
     if (!dontCompress) {
         execTool(file, out, []);
@@ -79,7 +79,7 @@ compressed.end();
 // Delete Files
 const deleted = new Tracker('Deleted');
 for (const file of toDelete) {
-    fs.rmSync(file);
+    rmSync(file);
     deleted.track();
 }
 deleted.end();

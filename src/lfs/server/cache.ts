@@ -1,27 +1,32 @@
-import * as path from 'node:path';
+import { join } from 'node:path';
 import { readFile } from 'node:fs/promises';
 
 import { GIT_LFS_INDEX, type GitLfsIndex, type GitLfsIndexMap } from '../common.js';
 import type { Context } from '../../router.js';
 
 // Cache LFS Indices
-const cache: Map<string, GitLfsIndexMap> = new Map();
+const cache = new Map<string, GitLfsIndexMap>();
 export const getLfsIndex = async ({ signal }: Context, dir: string) => {
     if (cache.has(dir)) {
         return cache.get(dir)!;
     }
     // Read Index
-    const indexFile = path.join(dir, GIT_LFS_INDEX);
+    const indexFile = join(dir, GIT_LFS_INDEX);
     console.log(indexFile);
-    let index: GitLfsIndex;
-    try {
-        const data = await readFile(indexFile, {
-            encoding: 'utf8',
-            signal
-        });
-        index = JSON.parse(data) as GitLfsIndex;
-    } catch (e) {
-        console.error(e);
+    const index = await (async () => {
+        try {
+            const data = await readFile(indexFile, {
+                encoding: 'utf8',
+                signal
+            });
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+            return JSON.parse(data) as GitLfsIndex;
+        } catch (e) {
+            console.error(e);
+            return null;
+        }
+    })();
+    if (index === null) {
         // Missing/Invalid Index
         // Assume No LFS Objects
         return new Map();

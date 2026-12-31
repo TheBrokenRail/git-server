@@ -1,15 +1,15 @@
-import * as http from 'node:http';
 import { addAbortSignal } from 'node:stream';
+import { createServer } from 'node:http';
 
+import { BASE_URL, PORT, makeUrl } from './config/server.js';
 import { STATUS_ERROR } from './util/http.js';
 import { run } from './router.js';
-import { BASE_URL, makeUrl, PORT } from './config/server.js';
 
 // Request Timeout
 const REQUEST_TIMEOUT = 30000;
 
 // Create Server
-const server = http.createServer(async (req, res) => {
+const server = createServer(async (req, res) => {
     // Handle Aborts
     const controller = new AbortController();
     for (const stream of [req, res]) {
@@ -29,10 +29,10 @@ const server = http.createServer(async (req, res) => {
         // Run
         await run({
             req,
-            url,
-            target,
             res,
-            signal: controller.signal
+            signal: controller.signal,
+            target,
+            url
         });
     } catch (e) {
         // Handle Error

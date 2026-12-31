@@ -1,9 +1,9 @@
 import { type ChildProcessByStdio, spawn } from 'node:child_process';
 import type { Readable, Writable } from 'node:stream';
 
-import type { Context } from '../../router.js';
-import { createPromise, register } from '../events.js';
 import { HEADER_TYPE, METHOD_GET } from '../http.js';
+import { createPromise, register } from '../events.js';
+import type { Context } from '../../router.js';
 
 // Exit Status
 // https://nodejs.org/api/child_process.html#event-close
@@ -25,26 +25,32 @@ export const execCgi = async (
     // Spawn
     console.log(`Running CGI Binary: ${executable}`);
     const child = spawn(executable, [], {
+        // Output
+        stdio: ['pipe', 'pipe', 'inherit'],
+
+        // Environmental Variables
         env: {
-            ...process.env,
             ...env,
+            ...process.env,
+
             // Standard CGI Variables
+            CONTENT_TYPE: req.headers[HEADER_TYPE] ?? undefined,
             GATEWAY_INTERFACE: 'CGI/1.1',
-            SERVER_PROTOCOL: `HTTP/${req.httpVersion}`,
-            SERVER_NAME: url.hostname,
-            SERVER_PORT: url.port,
-            REQUEST_METHOD: req.method ?? METHOD_GET,
+            PATH_INFO: url.pathname,
             QUERY_STRING: url.search.slice(1),
             REMOTE_ADDR: req.socket.remoteAddress ?? '',
+            REQUEST_METHOD: req.method ?? METHOD_GET,
             SCRIPT_NAME: '',
-            PATH_INFO: url.pathname,
-            CONTENT_TYPE: req.headers[HEADER_TYPE] ?? undefined,
+            SERVER_NAME: url.hostname,
+            SERVER_PORT: url.port,
+            SERVER_PROTOCOL: `HTTP/${req.httpVersion}`,
+
             // Non-Standard CGI Variables
             HTTP_HOST: url.host,
             REQUEST_URI: url.pathname + url.search,
             SCRIPT_FILENAME: executable
         },
-        stdio: ['pipe', 'pipe', 'inherit'],
+
         // Kill Using Abort Signal
         killSignal: 'SIGKILL',
         signal
@@ -74,7 +80,8 @@ export const execCgi = async (
 // Wait For Process To Exit
 export const wait = async (closed: Promise<ExitStatus>) => {
     const [code, signal] = await closed;
-    const makeMessage = (type: string, value: unknown) => `CGI Exited With ${type}: ${value}`;
+    const makeMessage = (type: string, value: unknown) =>
+        `CGI Exited With ${type}: ${String(value)}`;
     if (code !== null && code !== 0) {
         throw new Error(makeMessage('Code', code));
     } else if (signal !== null) {
