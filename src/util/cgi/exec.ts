@@ -16,6 +16,15 @@ type ChildInfo = {
     closed: Promise<ExitStatus>;
 };
 
+// Safe URL Decode
+const safeDecodeUrl = (str: string) => {
+    try {
+        return decodeURIComponent(str);
+    } catch {
+        return '';
+    }
+};
+
 // Execute CGI Binary
 export const execCgi = async (
     { req, url, signal }: Context,
@@ -36,7 +45,7 @@ export const execCgi = async (
             // Standard CGI Variables
             CONTENT_TYPE: req.headers[HEADER_TYPE] ?? undefined,
             GATEWAY_INTERFACE: 'CGI/1.1',
-            PATH_INFO: url.pathname,
+            PATH_INFO: safeDecodeUrl(url.pathname),
             QUERY_STRING: url.search.slice(1),
             REMOTE_ADDR: req.socket.remoteAddress ?? '',
             REQUEST_METHOD: req.method ?? METHOD_GET,
